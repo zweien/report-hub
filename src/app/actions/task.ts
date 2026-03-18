@@ -90,3 +90,52 @@ export async function deleteTaskAction(taskId: number): Promise<void> {
 
   revalidatePath('/admin/tasks')
 }
+
+const updateTaskSchema = z.object({
+  title: z.string().min(1, '请输入任务标题'),
+  description: z.string().optional(),
+  deadline: z.string().optional(),
+  memberIds: z.array(z.number()).min(1, '请至少选择一个成员'),
+})
+
+export async function updateTaskAction(
+  taskId: number,
+  _prevState: TaskState,
+  formData: FormData
+): Promise<TaskState> {
+  await requireAdmin()
+
+  const memberIdsStr = formData.get('memberIds') as string
+  const memberIds = memberIdsStr ? JSON.parse(memberIdsStr) : []
+
+  const validated = updateTaskSchema.safeParse({
+    title: formData.get('title'),
+    description: formData.get('description'),
+    deadline: formData.get('deadline'),
+    memberIds,
+  })
+
+  if (!validated.success) {
+    return { error: validated.error.errors[0].message }
+  }
+
+  // 删除旧的分配，创建新的
+  await prisma.$transaction([
+    prisma.taskAssignment.deleteMany({ where: { taskId } }),
+    prisma.task.update({
+      where: { id: taskId },
+      data: {
+        title: validated.data.title,
+        description: validated.data.description || null,
+        deadline: validated.data.deadline ? new Date(validated.data.deadline) : null,
+        assignments: {
+          create: validated.data.memberIds.map((userId) => ({ userId })),
+        },
+      },
+    }),
+  ])
+
+  revalidatePath('/admin/tasks')
+  revalidatePath(`/admin/tasks/${taskId}`)
+  return { success: true }
+}

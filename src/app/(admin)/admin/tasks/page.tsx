@@ -46,6 +46,9 @@ export default async function AdminTasksPage() {
                   </div>
                 </div>
                 <div className="flex gap-2">
+                  <Link href={`/admin/tasks/${task.id}/edit`}>
+                    <Button type="button" variant="outline" size="sm">编辑</Button>
+                  </Link>
                   {task.status === 'OPEN' ? (
                     <form action={closeTaskAction.bind(null, task.id)}>
                       <Button type="submit" variant="outline" size="sm">关闭</Button>
