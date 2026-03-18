@@ -9,7 +9,7 @@ import { closeTaskAction, reopenTaskAction, deleteTaskAction } from '@/app/actio
 export default async function AdminTasksPage() {
   const tasks = await prisma.task.findMany({
     include: {
-      creator: { select: { name: true } },
+      createdBy: { select: { name: true } },
       _count: { select: { submissions: true } },
     },
     orderBy: { createdAt: 'desc' },
@@ -39,7 +39,7 @@ export default async function AdminTasksPage() {
                     </Badge>
                   </div>
                   <div className="text-sm text-muted-foreground space-y-1">
-                    <div>创建人: {task.creator.name}</div>
+                    <div>创建人: {task.createdBy.name}</div>
                     <div>创建时间: {formatDate(task.createdAt)}</div>
                     <div>截止时间: {task.deadline ? formatDate(task.deadline) : '无'}</div>
                     <div>提交数: {task._count.submissions}</div>

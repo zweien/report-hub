@@ -11,7 +11,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
   const task = await prisma.task.findUnique({
     where: { id: parseInt(id) },
     include: {
-      creator: { select: { name: true } },
+      createdBy: { select: { name: true } },
       submissions: {
         include: { user: { select: { id: true, name: true, username: true } } },
       },
@@ -45,7 +45,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
         </CardHeader>
         <CardContent className="space-y-2">
           <div><span className="text-muted-foreground">描述：</span>{task.description || '无'}</div>
-          <div><span className="text-muted-foreground">创建人：</span>{task.creator.name}</div>
+          <div><span className="text-muted-foreground">创建人：</span>{task.createdBy.name}</div>
           <div><span className="text-muted-foreground">创建时间：</span>{formatDate(task.createdAt)}</div>
           <div><span className="text-muted-foreground">截止时间：</span>{task.deadline ? formatDate(task.deadline) : '无'}</div>
         </CardContent>
