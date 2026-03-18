@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  username     String     @unique
+  passwordHash String
+  name         String
+  role         Role       @default(MEMBER)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+
+  createdTasks   Task[]        @relation("TaskCreator")
+  submissions    Submission[]
+  givenFeedbacks Feedback[]
+  notifications  Notification[]
+
+  @@index([role])
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  deadline    DateTime?
+  status      TaskStatus @default(OPEN)
+  createdBy   User       @relation("TaskCreator", fields: [createdById], references: [id])
+  createdById Int
+  createdAt   DateTime   @default(now())
+  closedAt    DateTime?
+
+  submissions Submission[]
+
+  @@index([status])
+  @@index([createdById])
+}
+
+model Submission {
+  id          Int      @id @default(autoincrement())
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  userId      Int
+  filePath    String
+  contentText String?
+  version     Int      @default(1)
+  submittedAt DateTime @default(now())
+
+  feedback Feedback?
+
+  @@unique([taskId, userId])
+  @@index([taskId])
+  @@index([userId])
+}
+
+model Feedback {
+  id           Int        @id @default(autoincrement())
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  submissionId Int       @unique
+  admin        User      @relation(fields: [adminId], references: [id])
+  adminId      Int
+  content      String?
+  rating       Int?
+  createdAt    DateTime  @default(now())
+
+  @@index([adminId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  title     String
+  content   String?
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum TaskStatus {
+  OPEN
+  CLOSED
+}
