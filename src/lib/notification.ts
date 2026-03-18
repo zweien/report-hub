@@ -37,3 +37,21 @@ export async function notifyAllMembers(params: {
     await prisma.notification.createMany({ data: notifications })
   }
 }
+
+export async function notifyUsers(params: {
+  userIds: number[]
+  title: string
+  content?: string
+  link?: string
+}) {
+  if (params.userIds.length === 0) return
+
+  const notifications = params.userIds.map((userId) => ({
+    userId,
+    title: params.title,
+    content: params.content || null,
+    link: params.link || null,
+  }))
+
+  await prisma.notification.createMany({ data: notifications })
+}

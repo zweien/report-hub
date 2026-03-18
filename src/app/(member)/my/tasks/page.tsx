@@ -11,7 +11,10 @@ export default async function MyTasksPage() {
   if (!user) return null
 
   const tasks = await prisma.task.findMany({
-    where: { status: 'OPEN' },
+    where: {
+      status: 'OPEN',
+      assignments: { some: { userId: user.id } },
+    },
     include: {
       submissions: {
         where: { userId: user.id },

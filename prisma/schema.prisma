@@ -20,6 +20,7 @@ model User {
   submissions    Submission[]
   givenFeedbacks Feedback[]
   notifications  Notification[]
+  assignments    TaskAssignment[]
 
   @@index([role])
 }
@@ -35,10 +36,24 @@ model Task {
   createdAt   DateTime   @default(now())
   closedAt    DateTime?
 
-  submissions Submission[]
+  submissions  Submission[]
+  assignments  TaskAssignment[]
 
   @@index([status])
   @@index([createdById])
+}
+
+model TaskAssignment {
+  id        Int      @id @default(autoincrement())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  createdAt DateTime @default(now())
+
+  @@unique([taskId, userId])
+  @@index([taskId])
+  @@index([userId])
 }
 
 model Submission {
@@ -54,9 +69,9 @@ model Submission {
 
   feedback Feedback?
 
-  @@unique([taskId, userId])
   @@index([taskId])
   @@index([userId])
+  @@index([taskId, userId])
 }
 
 model Feedback {

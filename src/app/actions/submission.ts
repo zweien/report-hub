@@ -35,37 +35,29 @@ export async function submitDocxAction(
     return { error: '任务已关闭' }
   }
 
-  const existing = await prisma.submission.findUnique({
-    where: { taskId_userId: { taskId, userId: user.id } },
+  // 获取该用户该任务的最大版本号
+  const latestSubmission = await prisma.submission.findFirst({
+    where: { taskId, userId: user.id },
+    orderBy: { version: 'desc' },
+    select: { version: true },
   })
 
-  const version = existing ? existing.version + 1 : 1
+  const version = latestSubmission ? latestSubmission.version + 1 : 1
 
   const filename = await saveDocxFile(file, taskId, user.id, version)
 
   const contentText = await extractTextFromDocx(filename)
 
-  if (existing) {
-    await prisma.submission.update({
-      where: { id: existing.id },
-      data: {
-        filePath: filename,
-        contentText,
-        version,
-        submittedAt: new Date(),
-      },
-    })
-  } else {
-    await prisma.submission.create({
-      data: {
-        taskId,
-        userId: user.id,
-        filePath: filename,
-        contentText,
-        version,
-      },
-    })
-  }
+  // 始终创建新记录，保留历史版本
+  await prisma.submission.create({
+    data: {
+      taskId,
+      userId: user.id,
+      filePath: filename,
+      contentText,
+      version,
+    },
+  })
 
   revalidatePath('/my/tasks')
   revalidatePath('/my/submissions')
