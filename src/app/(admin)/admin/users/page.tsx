@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { UsersPageClient } from './client'
 
@@ -12,6 +13,8 @@ export type UserData = {
 
 // 服务端组件：获取数据并渲染
 export default async function UsersPage() {
+  await requireAdmin()
+
   const users = await prisma.user.findMany({
     orderBy: { createdAt: 'desc' },
     select: {
