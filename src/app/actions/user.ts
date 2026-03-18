@@ -74,3 +74,37 @@ export async function toggleUserActiveAction(formData: FormData): Promise<void> 
 
   revalidatePath('/admin/users')
 }
+
+export type ResetPasswordState = { error?: string; success?: boolean }
+
+export async function resetPasswordAction(
+  _prevState: ResetPasswordState,
+  formData: FormData
+): Promise<ResetPasswordState> {
+  await requireAdmin()
+
+  const userId = parseInt(formData.get('userId') as string)
+  const newPassword = formData.get('newPassword') as string
+
+  if (isNaN(userId)) {
+    return { error: '用户ID无效' }
+  }
+
+  if (!newPassword || newPassword.length < 6) {
+    return { error: '密码至少6位' }
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: userId } })
+  if (!user) {
+    return { error: '用户不存在' }
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 10)
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
+  })
+
+  return { success: true }
+}

@@ -12,6 +12,7 @@ interface Member {
   id: number
   name: string
   username: string
+  role: 'ADMIN' | 'MEMBER'
 }
 
 export default function NewTaskPage() {
@@ -111,7 +112,14 @@ export default function NewTaskPage() {
                   {members.map((member) => (
                     <Checkbox
                       key={member.id}
-                      label={member.name}
+                      label={
+                        <span className="flex items-center gap-1">
+                          {member.name}
+                          {member.role === 'ADMIN' && (
+                            <span className="text-xs text-blue-600">(管理员)</span>
+                          )}
+                        </span>
+                      }
                       checked={selectedIds.includes(member.id)}
                       onChange={() => toggleMember(member.id)}
                     />
