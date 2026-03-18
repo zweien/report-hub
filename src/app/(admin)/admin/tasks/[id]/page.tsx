@@ -60,7 +60,15 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
             <ul className="space-y-2">
               {task.submissions.map((s) => (
                 <li key={s.id} className="flex justify-between items-center text-sm">
-                  <span>{s.user.name}</span>
+                  <div className="flex items-center gap-2">
+                    <span>{s.user.name}</span>
+                    <Link
+                      href={`/admin/submissions/${s.id}/preview`}
+                      className="text-primary hover:underline text-sm mr-2"
+                    >
+                      预览
+                    </Link>
+                  </div>
                   <span className="text-muted-foreground">{formatDate(s.submittedAt)}</span>
                 </li>
               ))}
