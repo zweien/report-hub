@@ -47,15 +47,15 @@ export default async function AdminTasksPage() {
                 </div>
                 <div className="flex gap-2">
                   {task.status === 'OPEN' ? (
-                    <form action={() => closeTaskAction(task.id)}>
+                    <form action={closeTaskAction.bind(null, task.id)}>
                       <Button type="submit" variant="outline" size="sm">关闭</Button>
                     </form>
                   ) : (
-                    <form action={() => reopenTaskAction(task.id)}>
+                    <form action={reopenTaskAction.bind(null, task.id)}>
                       <Button type="submit" variant="outline" size="sm">重新开放</Button>
                     </form>
                   )}
-                  <form action={() => deleteTaskAction(task.id)}>
+                  <form action={deleteTaskAction.bind(null, task.id)}>
                     <Button type="submit" variant="destructive" size="sm">删除</Button>
                   </form>
                 </div>

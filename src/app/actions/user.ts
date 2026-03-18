@@ -55,8 +55,11 @@ export async function createUserAction(
   return { success: true }
 }
 
-export async function toggleUserActiveAction(userId: number): Promise<void> {
+export async function toggleUserActiveAction(formData: FormData): Promise<void> {
   await requireAdmin()
+
+  const userId = parseInt(formData.get('userId') as string)
+  if (isNaN(userId)) return
 
   const user = await prisma.user.findUnique({ where: { id: userId } })
   if (!user) return

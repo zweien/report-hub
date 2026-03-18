@@ -25,7 +25,8 @@ function UserList({ users }: { users: UserData[] }) {
             <Badge variant={user.isActive ? 'success' : 'secondary'}>
               {user.isActive ? '正常' : '已禁用'}
             </Badge>
-            <form action={() => toggleUserActiveAction(user.id)}>
+            <form action={toggleUserActiveAction}>
+              <input type="hidden" name="userId" value={user.id} />
               <Button type="submit" variant="outline" size="sm">
                 {user.isActive ? '禁用' : '启用'}
               </Button>
