@@ -10,14 +10,19 @@ export async function GET(
 ) {
   const { path: pathParts } = await params
   const filename = pathParts.join('/')
-  const filepath = path.join(UPLOAD_DIR, filename)
+
+  // Security: Resolve the path and verify it's within UPLOAD_DIR
+  const resolvedPath = path.resolve(UPLOAD_DIR, filename)
+  if (!resolvedPath.startsWith(UPLOAD_DIR + path.sep)) {
+    return new NextResponse('Forbidden', { status: 403 })
+  }
 
   try {
-    const file = await readFile(filepath)
+    const file = await readFile(resolvedPath)
     return new NextResponse(file, {
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Disposition': `attachment; filename="${path.basename(filename)}"`,
       },
     })
   } catch {
